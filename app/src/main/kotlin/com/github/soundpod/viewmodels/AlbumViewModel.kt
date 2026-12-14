@@ -7,15 +7,20 @@ import com.github.innertube.requests.albumPage
 import com.github.soundpod.db
 import com.github.soundpod.models.Album
 import com.github.soundpod.models.SongAlbumMap
+import com.github.soundpod.service.DownloadManager
 import com.github.soundpod.utils.ScreenCache
 import com.github.soundpod.utils.asMediaItem
+import com.github.soundpod.utils.asMediaItemWithAlbum
 import com.github.soundpod.utils.completed
 import com.github.soundpod.utils.isScreenCacheEnabledKey
 import com.github.soundpod.utils.preferences
+import com.github.soundpod.utils.toast
+import com.github.soundpod.appContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -133,6 +138,30 @@ class AlbumViewModel : ViewModel() {
         }
         viewModelScope.launch(Dispatchers.IO) {
             db.update(currentAlbum.copy(bookmarkedAt = newBookmarkedAt))
+        }
+    }
+
+    fun downloadAlbum(downloadManager: DownloadManager) {
+        val browseId = currentBrowseId ?: return
+        val album = _uiState.value.album
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val songs = db.albumSongs(browseId).first()
+            if (songs.isEmpty()) {
+                appContext.toast(appContext.getString(com.github.soundpod.R.string.download_album_unavailable))
+                return@launch
+            }
+
+            val pendingSongs = songs
+                .map { it.asMediaItemWithAlbum(album) }
+                .filterNot { downloadManager.isDownloaded(it.mediaId) }
+
+            if (pendingSongs.isEmpty()) {
+                appContext.toast(appContext.getString(com.github.soundpod.R.string.downloaded))
+            } else {
+                pendingSongs.forEach(downloadManager::download)
+                appContext.toast(appContext.getString(com.github.soundpod.R.string.downloading_album))
+            }
         }
     }
 

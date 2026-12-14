@@ -6,6 +6,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.typography
@@ -24,7 +25,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
 import com.github.core.ui.LocalAppearance
 import com.github.soundpod.R
+import com.github.soundpod.LocalPlayerServiceBinder
+import com.github.soundpod.appContext
 import com.github.soundpod.ui.components.common.ParallaxScreenLayout
+import com.github.soundpod.utils.toast
 import com.github.soundpod.viewmodels.AlbumViewModel
 
 @UnstableApi
@@ -47,6 +51,7 @@ fun AlbumScreen(
     val uiState by viewModel.uiState.collectAsState()
     val album = uiState.album
     val (colorPalette) = LocalAppearance.current
+    val binder = LocalPlayerServiceBinder.current
 
     ParallaxScreenLayout(
         title = {
@@ -68,6 +73,24 @@ fun AlbumScreen(
                     ),
                     contentDescription = if (uiState.isLoved) "Unlike" else "Like",
                     tint = (if (uiState.isLoved) colorPalette.accent else colorPalette.text),
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            IconButton(
+                onClick = {
+                    val downloadManager = binder?.downloadManager
+                    if (downloadManager == null) {
+                        appContext.toast(appContext.getString(R.string.download_album_unavailable))
+                    } else {
+                        viewModel.downloadAlbum(downloadManager)
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.DownloadForOffline,
+                    contentDescription = stringResource(id = R.string.download_album),
+                    tint = colorPalette.text,
                     modifier = Modifier.size(24.dp)
                 )
             }

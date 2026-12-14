@@ -336,6 +336,9 @@
     <string name="download_to_local_folder_description">Track Will Be Saved to \nDownloads/SoundPod</string>
     <string name="download_success">Successfully downloaded %s</string>
     <string name="download_failed">Download failed for %1$s: %2$s</string>
+    <string name="download_album">Download album</string>
+    <string name="downloading_album">Downloading album for offline playback…</string>
+    <string name="download_album_unavailable">Album downloads are unavailable right now</string>
     <string name="update_notification_description">Notifications when a new update is available</string>
     <string name="update_channel_name">App updates</string>
     <string name="update_ready">Version %s is ready to download.</string>

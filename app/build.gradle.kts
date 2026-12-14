@@ -24,8 +24,8 @@ extensions.configure<ApplicationExtension>("android") {
         applicationId = "com.github.soundpod"
         minSdk = 24
         targetSdk = 37
-        versionCode = 37
-        versionName = "2.1.0-nightly"
+        versionCode = 38
+        versionName = "2.1.0"
     }
 
     flavorDimensions += "store"
